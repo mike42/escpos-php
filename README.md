@@ -311,6 +311,14 @@ Parameters:
 
 See [example/interface/](https://github.com/mike42/escpos-php/tree/master/example/interface/) for ways to open connections for different platforms and interfaces.
 
+### beep($times, $duration)
+Sound the printer's buzzer, if it has one. This sends the `ESC B` buzzer command supported by many ESC/POS printers. Buzzer commands are not standardised across manufacturers: some printers ignore this command, and others use a different one (for example `ESC ( A` on some Epson models, or a single `RS` byte on some other models), so check your printer's command reference if this has no effect.
+
+Parameters:
+
+- `int $times`: Number of beeps, from 1 to 9. Default is 1.
+- `int $duration`: Duration of each beep, from 1 to 9, in units of approximately 100 milliseconds. Default is 3.
+
 ### barcode($content, $type)
 Print a barcode.
 

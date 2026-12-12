@@ -378,6 +378,27 @@ class Printer
     }
     
     /**
+     * Sound the printer's buzzer, if it has one.
+     *
+     * This sends the `ESC B` buzzer command supported by many ESC/POS
+     * printers. Buzzer commands are not standardised across manufacturers:
+     * some printers ignore this command, and others use a different one
+     * (for example `ESC ( A` on some Epson models, or a single `RS` byte
+     * on some other models), so check your printer's command reference if
+     * this has no effect.
+     *
+     * @param int $times Number of beeps, from 1 to 9.
+     * @param int $duration Duration of each beep, from 1 to 9, in units of
+     *  approximately 100 milliseconds.
+     */
+    public function beep(int $times = 1, int $duration = 3): void
+    {
+        self::validateInteger($times, 1, 9, __FUNCTION__, "times");
+        self::validateInteger($duration, 1, 9, __FUNCTION__, "duration");
+        $this -> connector -> write(self::ESC . "B" . chr($times) . chr($duration));
+    }
+    
+    /**
      * Print a barcode.
      *
      * @param string $content The information to encode.

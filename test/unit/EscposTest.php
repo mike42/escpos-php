@@ -645,6 +645,43 @@ class EscposTest extends PHPUnit\Framework\TestCase
         $this -> printer -> barcode("ABCD", Printer::BARCODE_CODE128);
     }
     
+    /* Beep */
+    function testBeepDefault()
+    {
+        $this -> printer -> beep();
+        $this -> checkOutput("\x1b@\x1bB\x01\x03");
+    }
+
+    function testBeepTimesAndDuration()
+    {
+        $this -> printer -> beep(2, 5);
+        $this -> checkOutput("\x1b@\x1bB\x02\x05");
+    }
+
+    function testBeepTimesTooLow()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> beep(0);
+    }
+
+    function testBeepTimesTooHigh()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> beep(10);
+    }
+
+    function testBeepDurationTooLow()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> beep(1, 0);
+    }
+
+    function testBeepDurationTooHigh()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> beep(1, 10);
+    }
+
     /* Pulse */
     function testPulseDefault()
     {
