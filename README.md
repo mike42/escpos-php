@@ -157,6 +157,7 @@ Many thermal receipt printers support ESC/POS to some degree. This driver has be
 - Zjiang ZJ-5870
 - Zjiang ZJ-5890 (Also sold as POS-5890 by many vendors; ZJ-5890K, ZJ-5890T also work).
 - Zjiang ZJ-8220 (Also marketed as Excelvan ZJ-8220)
+- Zjiang ZJ-8229 (Also marketed as Excelvan ZJ-8229 and ZJ-8229WIFI; use the "ZJ-8229" CapabilityProfile, see `cut()` below)
 - Zjiang ZJ-8250
 
 If you use any other printer with this code, please [let us know](https://github.com/mike42/escpos-php/issues/new) so that it can be added to the list.
@@ -341,6 +342,8 @@ Parameters:
 
 - `int $mode`: Cut mode, either `Printer::CUT_FULL` or `Printer::CUT_PARTIAL`. If not specified, `Printer::CUT_FULL` will be used.
 - `int $lines`: Number of lines to feed before cutting. If not specified, 3 will be used.
+
+Most printers cut via `GS V`. On Excelvan/ZiJiang ZJ-8229 and ZJ-8229WIFI printers, `GS V` prints black dots or a black bar instead of cutting cleanly. For those printers, load the `ZJ-8229` CapabilityProfile (see "Using a CapabilityProfile" above): `cut()` will then feed `$lines` lines and send `ESC i` to cut, instead of `GS V`. `ESC i` has no full/partial mode of its own, so `$mode` is ignored on those printers.
 
 ### feed($lines)
 Print and feed line / Print and feed n lines.

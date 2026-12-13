@@ -303,10 +303,60 @@ class EscposTest extends PHPUnit\Framework\TestCase
     /* Cut */
     public function testCutDefault()
     {
-        // TODO check what the accepted range of values should be for $line
         // cut($mode = self::CUT_FULL, $lines = 3)
         $this -> printer -> cut();
         $this -> checkOutput("\x1b@\x1dVA\x03");
+    }
+
+    public function testCutPartial()
+    {
+        $this -> printer -> cut(Printer::CUT_PARTIAL, 3);
+        $this -> checkOutput("\x1b@\x1dVB\x03");
+    }
+
+    public function testCutInvalidMode()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> cut(1, 3);
+    }
+
+    public function testCutInvalidLines()
+    {
+        $this -> expectException(InvalidArgumentException::class);
+        $this -> printer -> cut(Printer::CUT_FULL, 256);
+    }
+
+    public function testCutWithEscIProfile()
+    {
+        // Excelvan/ZiJiang ZJ-8229: GS V prints black dots/bars, so the
+        // ZJ-8229 profile cuts with feed + ESC i instead (see #403).
+        $connector = new MemoryPrintConnector();
+        $profile = CapabilityProfile::load('ZJ-8229');
+        $printer = new Printer($connector, $profile);
+        $printer -> cut();
+        $this -> assertEquals("\x1b@\x1bd\x03\x1bi", $connector -> getData());
+        $connector -> finalize();
+    }
+
+    public function testCutWithEscIProfileFeed4()
+    {
+        // The workaround reported for the ZJ-8229: feed(4), then ESC i.
+        $connector = new MemoryPrintConnector();
+        $profile = CapabilityProfile::load('ZJ-8229');
+        $printer = new Printer($connector, $profile);
+        $printer -> cut(Printer::CUT_FULL, 4);
+        $this -> assertEquals("\x1b@\x1bd\x04\x1bi", $connector -> getData());
+        $connector -> finalize();
+    }
+
+    public function testCutWithEscIProfileNoFeed()
+    {
+        $connector = new MemoryPrintConnector();
+        $profile = CapabilityProfile::load('ZJ-8229');
+        $printer = new Printer($connector, $profile);
+        $printer -> cut(Printer::CUT_FULL, 0);
+        $this -> assertEquals("\x1b@\x1bi", $connector -> getData());
+        $connector -> finalize();
     }
 
     /* Set barcode height */
