@@ -220,6 +220,17 @@ class CapabilityProfile
 
     /**
      *
+     * @return boolean True if paper should be cut with ESC i (feed, then
+     *  ESC i) instead of GS V, false otherwise. Some printers misbehave
+     *  when sent GS V to cut (see Printer::cut).
+     */
+    public function getSupportsEscICut() : bool
+    {
+        return $this->getFeature('escICut') === true;
+    }
+
+    /**
+     *
      * @return boolean True if PDF417 code command is supported, false otherwise
      */
     public function getSupportsPdf417Code() : bool

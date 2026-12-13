@@ -25,6 +25,16 @@ class CapabilityProfileTest extends PHPUnit\Framework\TestCase
         $this->assertTrue($profile->getSupportsQrCode());
         $this->assertTrue($profile->getSupportsPdf417Code());
         $this->assertFalse($profile->getSupportsStarCommands());
+        $this->assertFalse($profile->getSupportsEscICut());
+        $this->assertArrayHasKey('0', $profile->getCodePages());
+    }
+
+    public function testLoadZj8229()
+    {
+        // Excelvan/ZiJiang ZJ-8229 cuts with ESC i, not GS V (see #403)
+        $profile = CapabilityProfile::load('ZJ-8229');
+        $this->assertEquals("ZJ-8229", $profile->getId());
+        $this->assertTrue($profile->getSupportsEscICut());
         $this->assertArrayHasKey('0', $profile->getCodePages());
     }
 

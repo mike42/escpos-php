@@ -508,12 +508,28 @@ class Printer
     /**
      * Cut the paper.
      *
+     * On most printers this sends `GS V` (feed, then cut). Some printers
+     * (for example Excelvan/ZiJiang ZJ-8229 and ZJ-8229WIFI) print black dots or a
+     * black bar instead of cutting cleanly when sent `GS V`, but cut
+     * correctly when sent `ESC i`. Profiles for such printers can set the
+     * `escICut` feature, in which case this method feeds `$lines` lines
+     * and then sends `ESC i`, as a single call. `ESC i` takes no mode or
+     * feed parameter of its own, so `$mode` is ignored on those printers.
+     *
      * @param int $mode Cut mode, either Printer::CUT_FULL or Printer::CUT_PARTIAL. If not specified, `Printer::CUT_FULL` will be used.
-     * @param int $lines Number of lines to feed
+     * @param int $lines Number of lines to feed before cutting. If not specified, 3 will be used.
      */
     public function cut(int $mode = Printer::CUT_FULL, int $lines = 3): void
     {
-        // TODO validation on cut() inputs
+        self::validateIntegerMulti($mode, [[self::CUT_FULL, self::CUT_PARTIAL]], __FUNCTION__, "Cut mode");
+        self::validateInteger($lines, 0, 255, __FUNCTION__, "Lines");
+        if ($this -> profile -> getSupportsEscICut()) {
+            if ($lines > 0) {
+                $this -> feed($lines);
+            }
+            $this -> connector -> write(self::ESC . "i");
+            return;
+        }
         $this -> connector -> write(self::GS . "V" . chr($mode) . chr($lines));
     }
     
