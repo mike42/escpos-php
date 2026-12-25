@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace Mike42\Escpos;
 
+use BaconQrCode\Common\ErrorCorrectionLevel;
+use BaconQrCode\Encoder\Encoder;
 use Exception;
 use InvalidArgumentException;
 use Mike42\Escpos\GdEscposImage;
@@ -98,6 +100,44 @@ abstract class EscposImage
     {
         $this -> filename = $filename;
         $this -> allowOptimisations = $allowOptimisations;
+    }
+
+    /**
+     * Render a Model 2 QR code from UTF-8 text, including the four-module quiet zone.
+     * Requires the optional bacon/bacon-qr-code package.
+     */
+    public static function fromQrCode(string $content, int $ec = Printer::QR_ECLEVEL_L, int $size = 3): self
+    {
+        if (!class_exists(Encoder::class)) {
+            throw new Exception("Install bacon/bacon-qr-code (^3.0) to render QR codes in software.");
+        }
+        if ($size < 1 || $size > 16) {
+            throw new InvalidArgumentException("QR code size must be between 1 and 16.");
+        }
+        $level = match ($ec) {
+            Printer::QR_ECLEVEL_L => ErrorCorrectionLevel::L(),
+            Printer::QR_ECLEVEL_M => ErrorCorrectionLevel::M(),
+            Printer::QR_ECLEVEL_Q => ErrorCorrectionLevel::Q(),
+            Printer::QR_ECLEVEL_H => ErrorCorrectionLevel::H(),
+            default => throw new InvalidArgumentException("Invalid QR error correction level.")
+        };
+        $matrix = Encoder::encode($content, $level, 'UTF-8') -> getMatrix();
+        $width = ($matrix -> getWidth() + 8) * $size;
+        $margin = str_repeat('0', 4 * $size);
+        $border = str_repeat($margin, $width);
+        $data = $border;
+        for ($y = 0; $y < $matrix -> getHeight(); $y++) {
+            $row = $margin;
+            for ($x = 0; $x < $matrix -> getWidth(); $x++) {
+                $row .= str_repeat((string)$matrix -> get($x, $y), $size);
+            }
+            $data .= str_repeat($row . $margin, $size);
+        }
+        $image = new NativeEscposImage(null, false);
+        $image -> setImgWidth($width);
+        $image -> setImgHeight($width);
+        $image -> setImgData($data . $border);
+        return $image;
     }
 
     /**

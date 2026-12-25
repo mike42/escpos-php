@@ -716,7 +716,10 @@ class Printer
             return;
         }
         if (!$this -> profile -> getSupportsQrCode()) {
-            // TODO use software rendering via phpqrcode instead
+            if ($model == Printer::QR_MODEL_2 && $this -> profile -> getSupportsBitImageRaster()) {
+                $this -> bitImage(EscposImage::fromQrCode($content, $ec, $size));
+                return;
+            }
             throw new Exception("QR codes are not supported on your printer.");
         }
         $cn = '1'; // Code type for QR code

@@ -412,6 +412,15 @@ Parameters:
 ### qrCode($content, $ec, $size, $model)
 Print the given data as a QR code on the printer.
 
+If your printer supports raster images but lacks native QR printing, run
+`composer require bacon/bacon-qr-code:^3.0` to enable automatic software rendering
+for Model 2 QR codes. Use UTF-8 text and choose a size that fits the paper,
+including a four-module white border on every side.
+
+To render in software even on printers with native QR support, use
+`$printer->bitImage(EscposImage::fromQrCode("Hello"));` with the same optional
+error correction and size arguments as `qrCode()`.
+
 - `string $content`: The content of the code. Numeric data will be more efficiently compacted.
 - `int $ec` Error-correction level to use. One of `Printer::QR_ECLEVEL_L` (default), `Printer::QR_ECLEVEL_M`, `Printer::QR_ECLEVEL_Q` or `Printer::QR_ECLEVEL_H`. Higher error correction results in a less compact code.
 - `int $size`: Pixel size to use. Must be 1-16 (default 3)
