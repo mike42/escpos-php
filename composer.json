@@ -29,10 +29,12 @@
 		"mike42/gfx-php" : "^1"
 	},
 	"suggest" : {
+		"bacon/bacon-qr-code": "Render Model 2 QR codes on raster printers without native QR support (version 3).",
 		"ext-imagick" : "Will be used for image printing if present. Required for PDF printing or use of custom fonts.",
 		"ext-gd" : "Used for image printing if present."
 	},
 	"require-dev" : {
+		"bacon/bacon-qr-code": "^3.0",
 		"phpunit/phpunit" : "^11",
 		"squizlabs/php_codesniffer" : "^4"
 	},

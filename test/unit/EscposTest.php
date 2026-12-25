@@ -848,6 +848,38 @@ class EscposTest extends PHPUnit\Framework\TestCase
     }
 
     /* QR code */
+    public function testQRCodeRasterFallback()
+    {
+        $connector = new MemoryPrintConnector();
+        $printer = new Printer($connector, CapabilityProfile::load("simple"));
+        try {
+            $printer -> qrCode("1234", Printer::QR_ECLEVEL_L, 2);
+            $output = $connector -> getData();
+            // Version 1 is 21 modules plus a four-module quiet zone on each side.
+            $this -> assertSame("\x1b@\x1dv0\x00" . pack("vv", 8, 58), substr($output, 0, 10));
+            $raster = substr($output, 10);
+            $this -> assertSame(58 * 8, strlen($raster));
+            $this -> assertSame(str_repeat("\0", 8 * 8), substr($raster, 0, 8 * 8));
+            $this -> assertSame(str_repeat("\0", 8 * 8), substr($raster, -8 * 8));
+            // The top edge of the first finder pattern spans seven black modules.
+            $this -> assertSame("\x00\xff\xfc", substr($raster, 8 * 8, 3));
+            $this -> assertSame(substr($raster, 8 * 8, 8), substr($raster, 9 * 8, 8));
+        } finally {
+            $printer -> close();
+        }
+    }
+
+    public function testQRCodeRasterFallbackRejectsMicro()
+    {
+        $printer = new Printer(new MemoryPrintConnector(), CapabilityProfile::load("simple"));
+        try {
+            $this -> expectException(Exception::class);
+            $printer -> qrCode("1234", Printer::QR_ECLEVEL_L, 3, Printer::QR_MICRO);
+        } finally {
+            $printer -> close();
+        }
+    }
+
     public function testQRCodeDefaults()
     {
         // Test will fail if default values change
